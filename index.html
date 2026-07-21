@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mirror the Final Test — Editing Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF1F6;
+    --card:#FFFFFF;
+    --ink:#1B2A4A;
+    --ink-soft:#33456B;
+    --slate:#6B7A99;
+    --slate-line:#D6DDEA;
+    --red:#C0392B;
+    --red-soft:#F6DEDA;
+    --gold:#F2C94C;
+    --gold-soft:#FCEFC6;
+    --green:#2E7D5B;
+    --green-soft:#DEF0E7;
+    --radius:14px;
+    --shadow: 0 2px 4px rgba(27,42,74,0.06), 0 10px 24px rgba(27,42,74,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0)) ,
+      var(--paper);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 100px;}
+  h1,h2,h3{font-family:'Source Serif 4', serif; margin:0 0 8px; color:var(--ink);}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .redmark{font-family:'Caveat', cursive; color:var(--red); font-weight:700;}
+
+  /* ---------- Top bar / masthead ---------- */
+  .masthead{
+    display:flex;align-items:baseline;justify-content:space-between;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:10px;margin-bottom:22px;
+  }
+  .masthead .brand{font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--slate);}
+  .masthead .title{font-size:22px;font-weight:700;}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:26px 26px;
+    margin-bottom:20px;
+    border:1px solid var(--slate-line);
+  }
+  .card + .card{margin-top:18px;}
+
+  /* ---------- Buttons ---------- */
+  button{font-family:'Inter', sans-serif; cursor:pointer; border:none;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 26px;border-radius:999px;font-weight:600;font-size:15px;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--ink); color:#fff;}
+  .btn-primary:hover{box-shadow:0 6px 16px rgba(27,42,74,.28);}
+  .btn-red{background:var(--red); color:#fff;}
+  .btn-red:hover{box-shadow:0 6px 16px rgba(192,57,43,.32);}
+  .btn-ghost{background:transparent; color:var(--ink); border:1.5px solid var(--slate-line);}
+  .btn-ghost:hover{border-color:var(--ink);}
+  .btn:disabled{opacity:.45; cursor:not-allowed;}
+
+  /* ---------- Start screen ---------- */
+  .field{margin-bottom:16px;}
+  label{display:block; font-size:13px; font-weight:600; color:var(--slate); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em;}
+  input[type=text]{
+    width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid var(--slate-line);
+    font-size:16px; font-family:'Inter',sans-serif; color:var(--ink); background:#FBFCFE;
+  }
+  input[type=text]:focus{outline:none; border-color:var(--ink);}
+  .instructions-list{padding-left:18px; color:var(--ink-soft);}
+  .instructions-list li{margin-bottom:6px;}
+
+  /* ---------- Progress / timer bar (sticky) ---------- */
+  .sticky-bar{
+    position:sticky; top:0; z-index:30;
+    background:rgba(238,241,246,.92); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--slate-line);
+    padding:12px 20px; margin:0 -20px 20px;
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+  }
+  .timer-pill{
+    font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:15px;
+    background:var(--ink); color:#fff; padding:8px 14px; border-radius:999px;
+    display:flex; align-items:center; gap:8px; letter-spacing:.03em;
+  }
+  .timer-pill.warn{background:var(--red); animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+  .progress-dots{display:flex; gap:8px; flex:1; min-width:180px;}
+  .dot{
+    flex:1; height:8px; border-radius:99px; background:var(--slate-line); position:relative; overflow:hidden;
+  }
+  .dot.done{background:var(--green);}
+  .dot.touched:not(.done){background:var(--gold);}
+  .violations-pill{
+    font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--red); border:1px solid var(--red); border-radius:999px; padding:5px 10px;
+  }
+
+  /* ---------- Pass sections ---------- */
+  .pass-number{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:40px; height:40px; border-radius:50%;
+    background:var(--ink); color:#fff; font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:16px;
+    margin-right:12px; flex-shrink:0;
+  }
+  .pass-header{display:flex; align-items:center; margin-bottom:10px;}
+  .pass-badge{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.1em;
+    color:var(--slate); margin-bottom:2px; display:block;
+  }
+  .focus-note{
+    background:var(--gold-soft); border-left:3px solid var(--gold);
+    padding:10px 14px; border-radius:6px; font-size:14px; color:var(--ink-soft); margin:12px 0 16px;
+  }
+  .practice-text{
+    background:#FBFCFE; border:1px dashed var(--slate-line); border-radius:10px;
+    padding:16px 18px; font-size:15.5px; line-height:1.7; color:var(--ink-soft); margin-bottom:16px;
+    white-space:pre-wrap;
+  }
+  textarea{
+    width:100%; min-height:160px; padding:14px; border-radius:10px; border:1.5px solid var(--slate-line);
+    font-family:'Inter',sans-serif; font-size:15px; color:var(--ink); resize:vertical; background:#fff;
+  }
+  textarea:focus{outline:none; border-color:var(--ink);}
+  .char-count{font-size:12px; color:var(--slate); text-align:right; margin-top:4px; font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- Reminder banner ---------- */
+  .reminder-banner{
+    background:var(--red-soft); border:1.5px solid var(--red); color:var(--red);
+    border-radius:12px; padding:14px 18px; margin-bottom:20px; font-size:14.5px; font-weight:500;
+    display:none;
+  }
+  .reminder-banner.show{display:block;}
+
+  /* ---------- Submit bar ---------- */
+  .submit-bar{
+    position:sticky; bottom:0; z-index:20; margin:24px -20px -100px; padding:16px 20px 26px;
+    background:linear-gradient(180deg, rgba(238,241,246,0), var(--paper) 30%);
+    display:flex; justify-content:center;
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(27,42,74,.55); backdrop-filter:blur(2px);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:#fff; border-radius:16px; max-width:420px; width:100%; padding:28px;
+    box-shadow:var(--shadow); text-align:center;
+  }
+  .modal h3{margin-bottom:10px;}
+  .modal p{color:var(--slate); font-size:14.5px; margin-bottom:22px;}
+  .modal-actions{display:flex; gap:12px; justify-content:center;}
+  .modal.violation{border-top:5px solid var(--red);}
+  .modal.lock{border-top:5px solid var(--red);}
+
+  /* ---------- Results ---------- */
+  .score-hero{
+    text-align:center; padding:30px 20px 16px;
+  }
+  .score-big{
+    font-family:'IBM Plex Mono',monospace; font-size:56px; font-weight:600; color:var(--ink);
+  }
+  .score-big span{font-size:26px; color:var(--slate);}
+  .score-label{font-size:13px; text-transform:uppercase; letter-spacing:.12em; color:var(--slate); margin-top:6px;}
+  .part-result{margin-bottom:26px;}
+  .part-result-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+  .part-score-chip{
+    font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px; padding:5px 12px; border-radius:999px;
+    background:var(--green-soft); color:var(--green);
+  }
+  .part-score-chip.low{background:var(--red-soft); color:var(--red);}
+  .part-score-chip.mid{background:var(--gold-soft); color:#8a6d16;}
+  .compare-grid{display:grid; grid-template-columns:1fr; gap:12px;}
+  @media(min-width:720px){ .compare-grid{grid-template-columns:1fr 1fr;} }
+  .compare-col{background:#FBFCFE; border:1px solid var(--slate-line); border-radius:10px; padding:14px 16px;}
+  .compare-col h4{margin:0 0 8px; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--slate); font-family:'IBM Plex Mono',monospace;}
+  .compare-col.correction{background:var(--green-soft); border-color:var(--green);}
+  .compare-text{font-size:14.5px; white-space:pre-wrap; color:var(--ink-soft); line-height:1.65;}
+  .checklist{margin-top:10px; font-size:13.5px;}
+  .checklist div{padding:4px 0; display:flex; gap:8px; align-items:flex-start;}
+  .check-yes{color:var(--green); font-weight:700;}
+  .check-no{color:var(--red); font-weight:700;}
+  .annot{ font-family:'Caveat', cursive; color:var(--red); font-size:17px; }
+
+  .footer-note{text-align:center; color:var(--slate); font-size:12.5px; margin-top:26px;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <span class="brand">ELLE 2208 · Foundation of Academic Writing</span>
+      <div class="title">Mirror the Final Test — Editing Practice</div>
+    </div>
+  </div>
+
+  <!-- ================= START SCREEN ================= -->
+  <div id="screen-start">
+    <div class="card">
+      <h2>Before you begin</h2>
+      <p style="color:var(--ink-soft)">This practice package mirrors the exact editing work you will do on the Final Test: three focused passes (Grammar → Vocabulary → Mechanics), then one full integration essay where you apply all three at once.</p>
+      <ul class="instructions-list">
+        <li>You will complete <strong>4 parts</strong>. Each part gives you a short text to correct — type your fully corrected version in the box provided.</li>
+        <li>A countdown timer starts the moment you click <strong>Begin</strong> and cannot be paused.</li>
+        <li>Do not switch tabs, open another window, or minimize this window. You get <strong>3 warnings</strong> — after that, your work is automatically submitted.</li>
+        <li>You cannot submit until all 4 parts have an answer.</li>
+        <li>When you click Submit, you will be asked to confirm once before your answers are locked in and scored.</li>
+      </ul>
+      <div class="field" style="margin-top:22px;">
+        <label for="in-name">Full Name</label>
+        <input type="text" id="in-name" placeholder="e.g. Andrias Yulianto">
+      </div>
+      <div class="field">
+        <label for="in-id">Student ID</label>
+        <input type="text" id="in-id" placeholder="e.g. 2208-01123">
+      </div>
+      <div id="start-error" class="reminder-banner"></div>
+      <button class="btn btn-primary" id="btn-begin" style="width:100%;">Begin — starts the 40:00 timer</button>
+    </div>
+  </div>
+
+  <!-- ================= TEST SCREEN ================= -->
+  <div id="screen-test" class="hidden">
+    <div class="sticky-bar">
+      <div class="timer-pill" id="timer-pill">⏱ <span id="timer-display">40:00</span></div>
+      <div class="progress-dots" id="progress-dots">
+        <div class="dot" data-part="1"></div>
+        <div class="dot" data-part="2"></div>
+        <div class="dot" data-part="3"></div>
+        <div class="dot" data-part="4"></div>
+      </div>
+      <div class="violations-pill" id="violations-pill">Tab warnings: 0/3</div>
+    </div>
+
+    <div id="reminder-banner" class="reminder-banner"></div>
+
+    <!-- PART 1 -->
+    <div class="card" data-part-card="1">
+      <div class="pass-header">
+        <div class="pass-number">1</div>
+        <div>
+          <span class="pass-badge">Pass 1 — Grammar</span>
+          <h3>Social Media &amp; Modern Communication</h3>
+        </div>
+      </div>
+      <div class="focus-note">Focus only on grammar: subject–verb agreement, verb tense, fragments, run-ons. Ignore vocabulary and punctuation for now.</div>
+      <div class="practice-text">Social media have a significant effect on how young people communicate. First of all, the rise of platforms like Instagram and TikTok make face-to-face interaction less common. Many teenagers who spends hours scrolling through feeds often feel lonely in real life. However, this does not mean social media is entirely negative. It allow people to stay connected across long distances. For instance, a student who studies abroad can share their daily life with family back home. This ability to maintain relationships despite geographical barriers is invaluable. In addition, social media provide a space for marginalized voices to be heard. Movements like #MeToo or Black Lives Matter gaining attention because of these platforms. Nevertheless, users must be careful. The constant comparison to others lives lead to anxiety and low self-esteem. Clearly, the effects of social media is complex and multifaceted.</div>
+      <label for="ans-1">Your fully corrected paragraph</label>
+      <textarea id="ans-1" data-part="1" placeholder="Type your corrected version of the whole paragraph here..."></textarea>
+      <div class="char-count"><span id="count-1">0</span> characters</div>
+    </div>
+
+    <!-- PART 2 -->
+    <div class="card" data-part-card="2">
+      <div class="pass-header">
+        <div class="pass-number">2</div>
+        <div>
+          <span class="pass-badge">Pass 2 — Vocabulary &amp; Register</span>
+          <h3>Learning English in the Digital Age</h3>
+        </div>
+      </div>
+      <div class="focus-note">Focus only on vocabulary and register: upgrade vague or casual words to precise academic vocabulary. You may adjust sentence structure if needed.</div>
+      <div class="practice-text">Firstly, learning English gives people a lot of good chances in their careers. In many fields, English is the main language used for business and science. For example, a person who speaks English well can get better jobs and earn more money than someone who does not. This is a big reason why many parents make their kids learn English from a young age. Moreover, knowing English helps people access a ton of information online. Most websites and academic articles are written in English, so non-native speakers who learn the language can keep up with new things happening in the world. This makes them smarter and more aware of global issues. Clearly, English proficiency is a very useful tool in the modern world.</div>
+      <label for="ans-2">Your revised paragraph with upgraded vocabulary</label>
+      <textarea id="ans-2" data-part="2" placeholder="Type your revised version of the whole paragraph here..."></textarea>
+      <div class="char-count"><span id="count-2">0</span> characters</div>
+    </div>
+
+    <!-- PART 3 -->
+    <div class="card" data-part-card="3">
+      <div class="pass-header">
+        <div class="pass-number">3</div>
+        <div>
+          <span class="pass-badge">Pass 3 — Mechanics</span>
+          <h3>Traditional Classroom vs. Online Learning</h3>
+        </div>
+      </div>
+      <div class="focus-note">Focus only on mechanics: capitalization, punctuation, spelling. Ignore grammar and vocabulary for now.</div>
+      <div class="practice-text">Introduction
+the debate between traditional classroom learning and online learning has become increasingly relevant in recent years. while online education offers flexibility and convenience traditional classroom provides face-to-face interaction and immediate feedback however which approach is more effective. this essay argues that although both methods have advantages traditional classroom learning remains superior for most students
+
+Conclusion
+In concluson, both traditional and online learning have their strengths traditional classrooms offer structure and social interaction while online platforms provide flexibility and accessibility. however, the evidence suggests that traditional learning is more effective for younger students who require direct supervision. for adults self-motivated learners online education may be preferrable. ultimately, the best approach depends on the individual's learning style and goals.</div>
+      <label for="ans-3">Your corrected Introduction and Conclusion</label>
+      <textarea id="ans-3" data-part="3" placeholder="Type your corrected Introduction and Conclusion here..."></textarea>
+      <div class="char-count"><span id="count-3">0</span> characters</div>
+    </div>
+
+    <!-- PART 4 -->
+    <div class="card" data-part-card="4">
+      <div class="pass-header">
+        <div class="pass-number">4</div>
+        <div>
+          <span class="pass-badge">Full Integration — All 3 Passes</span>
+          <h3>The Importance of Learning a Second Language</h3>
+        </div>
+      </div>
+      <div class="focus-note">Apply all three passes in order — Grammar, then Vocabulary, then Mechanics — to the complete mini-essay below.</div>
+      <div class="practice-text">Introduction
+in todays globalized world the ability to speak a second language is often seen as a valuable skill. some people believe that technology like translation apps has made learning languages unnecessary. while these tools are useful they cannot replace the deeper benefits of language learning. this essay argues that learning a second language is essential because it enhances cognitive abilities and fosters cultural understanding.
+
+Body Paragraph 1
+Firstly, learning a second language make the brain work harder. Studies from various universities shows that bilingual people are better at solving problems and multitasking. this is because the brain has to switch between languages which trains its executive control system. However some critics say that translation apps are enough for everyday communication. Yet these apps often make mistakes with cultural nuances and idioms. For example a simple phrase like "break a leg" would confuse a machine translation. Without understanding the culture behind the words a person can easily make a social error. Therefore, the cognitive workout and cultural awareness gained from language learning cannot be replaced by technology.
+
+Body Paragraph 2
+Secondly, learning a second language helps people connect with others on a deeper level. When a person speaks someone elses native language it shows respect and genuine interest. This can lead to stronger relationships both personal and professional. Moreover knowing another language gives access to a ton of cultural content like literature movies and music that are lost in translation. Reading a book in its original language reveals layers of meaning that subtitles often miss. This make the experience much more richer and rewarding. Clearly, language learning opens doors to authentic human connections.
+
+Conclusion
+In conclusion although translation apps offer convenience they cannot match the cognitive and cultural benefits of learning a second language. as discussed bilingualism sharpens the mind and builds empathy. In a world that values efficiency the patient effort of language learning reminds us of the importance of genuine understanding. For these reasons investing time in language education is one of the wisest decisions a person can make.</div>
+      <label for="ans-4">Your fully corrected essay (Introduction, both body paragraphs, Conclusion)</label>
+      <textarea id="ans-4" data-part="4" style="min-height:260px;" placeholder="Type your fully corrected essay here..."></textarea>
+      <div class="char-count"><span id="count-4">0</span> characters</div>
+    </div>
+
+    <div class="submit-bar">
+      <button class="btn btn-red" id="btn-submit" style="min-width:220px;">Submit</button>
+    </div>
+  </div>
+
+  <!-- ================= RESULTS SCREEN ================= -->
+  <div id="screen-results" class="hidden">
+    <div class="card score-hero">
+      <div class="score-label">Total Score</div>
+      <div class="score-big"><span id="score-total">0</span><span> / <span id="score-max">0</span></span></div>
+      <div class="score-label" style="margin-top:10px;" id="score-percent"></div>
+    </div>
+    <div id="results-parts"></div>
+    <div class="footer-note">Scored automatically against the official answer key using flexible keyword matching. Bring this screen to your instructor if you have questions about your score.</div>
+  </div>
+
+</div>
+
+<!-- ================= CONFIRM MODAL ================= -->
+<div class="modal-overlay" id="modal-confirm">
+  <div class="modal">
+    <h3>Submit your answers?</h3>
+    <p>Once you confirm, your answers are final and cannot be changed. Are you sure you want to submit?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btn-confirm-no">No</button>
+      <button class="btn btn-red" id="btn-confirm-yes">Yes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VIOLATION MODAL ================= -->
+<div class="modal-overlay" id="modal-violation">
+  <div class="modal violation">
+    <h3>⚠ Tab-switch detected</h3>
+    <p><span id="violation-text"></span></p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btn-violation-ok">I understand, continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= LOCK MODAL ================= -->
+<div class="modal-overlay" id="modal-lock">
+  <div class="modal lock">
+    <h3>Test locked</h3>
+    <p>You switched away from this tab 3 times, so your answers have been submitted automatically as required by the anti-cheating policy.</p>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btn-lock-ok">See my results</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   CONFIG
+   ========================================================================= */
+// TODO: paste the Web App URL from your Google Apps Script deployment here
+const GAS_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzAcavs5N1kYnEfmkLxIb-efzTgQf9_5Yyajw9xoLUyHVLSBeecS2L7yPvVfR-Ee7wnFA/exec";
+const TEST_MINUTES = 40;
+const MAX_VIOLATIONS = 3;
+const MIN_ANSWER_LENGTH = 20; // characters, to count a part as "answered"
+
+/* =========================================================================
+   REFERENCE ANSWER KEY DATA (for scoring + side-by-side comparison)
+   ========================================================================= */
+const REFERENCE = {
+  1: `Social media has a significant effect on how young people communicate. First of all, the rise of platforms like Instagram and TikTok makes face-to-face interaction less common. Many teenagers who spend hours scrolling through feeds often feel lonely in real life. However, this does not mean social media is entirely negative. It allows people to stay connected across long distances. For instance, a student who studies abroad can share their daily life with family back home. This ability to maintain relationships despite geographical barriers is invaluable. In addition, social media provides a space for marginalized voices to be heard. Movements like #MeToo or Black Lives Matter have gained attention because of these platforms. Nevertheless, users must be careful. The constant comparison to others' lives leads to anxiety and low self-esteem. Clearly, the effects of social media are complex and multifaceted.`,
+  2: `Firstly, learning English provides individuals with significant opportunities in their careers. In many fields, English is the dominant language used for business and science. For example, a person who speaks English well can secure more competitive positions and command higher salaries than someone who does not. This is a primary factor why many parents encourage their children to learn English from a young age. Moreover, knowing English helps people access a vast amount of information online. Most websites and academic articles are written in English, so non-native speakers who learn the language can keep up with emerging developments in the world. This enhances their cognitive abilities and broadens their intellectual horizons. Clearly, English proficiency is an indispensable asset in the modern world.`,
+  3: `Introduction\nThe debate between traditional classroom learning and online learning has become increasingly relevant in recent years. While online education offers flexibility and convenience, traditional classroom provides face-to-face interaction and immediate feedback; however, which approach is more effective? This essay argues that although both methods have advantages, traditional classroom learning remains superior for most students.\n\nConclusion\nIn conclusion, both traditional and online learning have their strengths; traditional classrooms offer structure and social interaction while online platforms provide flexibility and accessibility. However, the evidence suggests that traditional learning is more effective for younger students who require direct supervision. For adults, self-motivated learners, online education may be preferable. Ultimately, the best approach depends on the individual's learning style and goals.`,
+  4: `Introduction\nIn today's globalized world, the ability to speak a second language is often seen as a highly advantageous competence. Some people believe that technology like translation apps has made learning languages unnecessary. While these tools are useful, they cannot replace the deeper benefits of language learning. This essay argues that learning a second language is essential because it enhances cognitive function and fosters cultural understanding.\n\nBody Paragraph 1\nFirstly, learning a second language makes the brain work harder. Studies from various universities show that bilingual people are more adept at complex problem-solving and multitasking. This is because the brain has to switch between languages, which trains its executive control system. However, some critics say that translation apps are sufficient for everyday communication. Yet these apps often produce inaccuracies with cultural nuances and idioms. For example, a simple phrase like "break a leg" would confuse a machine translation. Without understanding the culture behind the words, a person can easily make a social error. Therefore, the cognitive workout and cultural awareness gained from language learning cannot be replaced by technology.\n\nBody Paragraph 2\nSecondly, learning a second language facilitates deeper human connections. When a person speaks someone else's native language, it shows respect and genuine interest. This can lead to stronger relationships, both personal and professional. Moreover, knowing another language gives access to a vast array of cultural content like literature, movies, and music that are lost in translation. Reading a book in its original language reveals layers of meaning that subtitles often miss. This makes the experience much richer and more rewarding. Clearly, language learning enables authentic human connections.\n\nConclusion\nIn conclusion, although translation apps offer convenience, they cannot match the cognitive and cultural benefits of learning a second language. As discussed, bilingualism sharpens the mind and builds empathy. In a world that values efficiency, the patient effort of language learning reminds us of the importance of genuine understanding. For these reasons, investing time in language education is one of the most rewarding endeavors a person can undertake.`
+};
+
+/* =========================================================================
+   SCORING RULES — flexible keyword / pattern matching against the answer key
+   Each item: { label, re, pts }. A part's max = sum of its item points.
+   Part 2 also has DEDUCTIONS for vague words left unfixed (min part score 0).
+   ========================================================================= */
+const CHECKS = {
+  1: [
+    { label: `"Social media" treated as singular ("has")`, re: /social media has/i, pts: 2 },
+    { label: `"the rise... makes" (singular subject)`, re: /rise of platforms[^.]*\bmakes\b/i, pts: 2 },
+    { label: `"teenagers who spend" (plural agreement)`, re: /teenagers who spend\b/i, pts: 2 },
+    { label: `"It allows" (singular subject)`, re: /\bit allows\b/i, pts: 2 },
+    { label: `"social media provides" (singular)`, re: /social media provides/i, pts: 2 },
+    { label: `Fixed fragment "Movements...have gained/gained attention"`, re: /(have gained|gained) attention/i, pts: 2 },
+    { label: `"others' lives leads" (subject-verb + apostrophe)`, re: /lives leads/i, pts: 2 },
+    { label: `"effects...are" (plural agreement)`, re: /effects of social media are/i, pts: 2 }
+  ],
+  2: [
+    { label: `Upgraded "a lot of good chances"`, re: /(significant opportunities|numerous advantages|considerable opportunities)/i, pts: 2 },
+    { label: `Upgraded "gives people" → "provides individuals..."`, re: /provides individuals|offers individuals/i, pts: 2 },
+    { label: `Upgraded "main language" → "dominant/primary language"`, re: /dominant language|primary language/i, pts: 2 },
+    { label: `Upgraded "get better jobs"`, re: /secure (more )?competitive positions|obtain better positions/i, pts: 2 },
+    { label: `Upgraded "earn more money"`, re: /command higher salaries|earn higher salaries/i, pts: 2 },
+    { label: `Upgraded "a big reason"`, re: /primary factor|key motivation/i, pts: 2 },
+    { label: `Upgraded "make their kids learn"`, re: /encourage their children|motivate their children/i, pts: 2 },
+    { label: `Upgraded "a ton of information"`, re: /vast amount of information|extensive (information|resources)/i, pts: 2 },
+    { label: `Upgraded "new things happening"`, re: /emerging developments|contemporary advancements/i, pts: 2 },
+    { label: `Upgraded "makes them smarter / more aware"`, re: /enhances their cognitive abilities|broadens their intellectual horizons|more (cognizant|informed)/i, pts: 2 },
+    { label: `Upgraded "very useful tool"`, re: /indispensable asset|critical instrument/i, pts: 2 }
+  ],
+  3: [
+    { label: `Capitalized "The debate..."`, re: /\bThe debate\b/, pts: 1 },
+    { label: `Capitalized "While online..."`, re: /\bWhile online\b/, pts: 1 },
+    { label: `Comma after "...convenience,"`, re: /convenience,\s*traditional/i, pts: 1 },
+    { label: `Semicolon/period before "however"`, re: /feedback;\s*however|feedback\.\s*However/i, pts: 1 },
+    { label: `Question mark after "...effective?"`, re: /effective\?/i, pts: 1 },
+    { label: `Comma after "...advantages,"`, re: /advantages,\s*traditional/i, pts: 1 },
+    { label: `Spelling: "In conclusion" (not "concluson")`, re: /\bIn conclusion\b/i, pts: 1 },
+    { label: `Semicolon/period before "traditional classrooms offer"`, re: /strengths;\s*traditional|strengths\.\s*Traditional/i, pts: 1 },
+    { label: `Capitalized "However,"`, re: /\bHowever,/, pts: 1 },
+    { label: `Capitalized "For adults,"`, re: /\bFor adults,/, pts: 1 },
+    { label: `Comma after "adults, self-motivated"`, re: /adults,\s*self-motivated/i, pts: 1 },
+    { label: `Spelling: "preferable" (not "preferrable")`, re: /\bpreferable\b/i, pts: 1 }
+  ],
+  4: [
+    { label: `"In today's" capitalized + apostrophe`, re: /\bIn today's\b/, pts: 1 },
+    { label: `"makes the brain work harder" (singular)`, re: /makes the brain work harder/i, pts: 1 },
+    { label: `"Studies...show" (plural agreement)`, re: /studies[^.]*\bshow\b/i, pts: 1 },
+    { label: `Comma before non-restrictive "which"`, re: /languages,\s*which/i, pts: 1 },
+    { label: `Upgraded "enough" → sufficient/adequate`, re: /\bsufficient\b|\badequate\b/i, pts: 1 },
+    { label: `Upgraded "make mistakes" → produce inaccuracies`, re: /produce inaccuracies|fail to interpret/i, pts: 1 },
+    { label: `Capitalized "As discussed"`, re: /\bAs discussed\b/, pts: 1 },
+    { label: `Fixed double comparative "much richer"`, re: /much richer|more rich\b/i, pts: 1 },
+    { label: `"This makes the experience" (singular)`, re: /this makes the experience/i, pts: 1 },
+    { label: `Upgraded "opens doors" → facilitates/enables`, re: /\bfacilitates\b|\benables\b/i, pts: 1 },
+    { label: `Upgraded "wisest decisions"`, re: /most rewarding endeavors|most prudent investments/i, pts: 1 },
+    { label: `Upgraded "valuable skill"`, re: /highly advantageous competence|essential proficiency/i, pts: 1 },
+    { label: `Upgraded "enhances cognitive abilities"`, re: /enhances cognitive function/i, pts: 1 },
+    { label: `Upgraded "better at solving problems"`, re: /more adept at (complex )?problem-solving/i, pts: 1 },
+    { label: `Comma after "...efficiency,"`, re: /efficiency,\s*the/i, pts: 1 }
+  ]
+};
+
+const DEDUCTIONS = {
+  2: [
+    { label: `Still contains "a lot of"`, re: /\ba lot of\b/i, pts: 1 },
+    { label: `Still contains "a big reason"`, re: /\ba big reason\b/i, pts: 1 },
+    { label: `Still contains "a ton of"`, re: /\ba ton of\b/i, pts: 1 },
+    { label: `Still contains "very useful"`, re: /\bvery useful\b/i, pts: 1 },
+    { label: `Still contains "make their kids"`, re: /\bmake their kids\b/i, pts: 1 }
+  ],
+  3: [
+    { label: `Spelling error "concluson" still present`, re: /\bconcluson\b/i, pts: 1 },
+    { label: `Spelling error "preferrable" still present`, re: /\bpreferrable\b/i, pts: 1 }
+  ]
+};
+
+/* =========================================================================
+   STATE
+   ========================================================================= */
+const state = {
+  name: "",
+  studentId: "",
+  startTime: null,
+  secondsLeft: TEST_MINUTES * 60,
+  timerInterval: null,
+  violations: 0,
+  submitted: false,
+  answers: { 1: "", 2: "", 3: "", 4: "" }
+};
+
+/* =========================================================================
+   HELPERS
+   ========================================================================= */
+function $(sel){ return document.querySelector(sel); }
+function $all(sel){ return document.querySelectorAll(sel); }
+function fmtTime(sec){
+  const m = Math.floor(sec/60).toString().padStart(2,'0');
+  const s = Math.floor(sec%60).toString().padStart(2,'0');
+  return `${m}:${s}`;
+}
+
+/* =========================================================================
+   START SCREEN
+   ========================================================================= */
+$('#btn-begin').addEventListener('click', () => {
+  const name = $('#in-name').value.trim();
+  const id = $('#in-id').value.trim();
+  const err = $('#start-error');
+  if(!name || !id){
+    err.textContent = "Please enter both your full name and your Student ID before you begin.";
+    err.classList.add('show');
+    return;
+  }
+  err.classList.remove('show');
+  state.name = name;
+  state.studentId = id;
+  state.startTime = Date.now();
+  $('#screen-start').classList.add('hidden');
+  $('#screen-test').classList.remove('hidden');
+  startTimer();
+  startAntiCheat();
+});
+
+/* =========================================================================
+   TIMER
+   ========================================================================= */
+function startTimer(){
+  updateTimerDisplay();
+  state.timerInterval = setInterval(() => {
+    state.secondsLeft--;
+    updateTimerDisplay();
+    if(state.secondsLeft <= 0){
+      clearInterval(state.timerInterval);
+      finalizeSubmission("time");
+    }
+  }, 1000);
+}
+function updateTimerDisplay(){
+  $('#timer-display').textContent = fmtTime(Math.max(0,state.secondsLeft));
+  const pill = $('#timer-pill');
+  if(state.secondsLeft <= 120){ pill.classList.add('warn'); } else { pill.classList.remove('warn'); }
+}
+
+/* =========================================================================
+   ANSWER TRACKING + PROGRESS DOTS
+   ========================================================================= */
+[1,2,3,4].forEach(p => {
+  const ta = $(`#ans-${p}`);
+  ta.addEventListener('input', () => {
+    state.answers[p] = ta.value;
+    $(`#count-${p}`).textContent = ta.value.length;
+    const dot = document.querySelector(`.dot[data-part="${p}"]`);
+    dot.classList.toggle('touched', ta.value.trim().length > 0);
+    dot.classList.toggle('done', ta.value.trim().length >= MIN_ANSWER_LENGTH);
+    hideReminderIfComplete();
+  });
+});
+
+function getUnansweredParts(){
+  return [1,2,3,4].filter(p => state.answers[p].trim().length < MIN_ANSWER_LENGTH);
+}
+function hideReminderIfComplete(){
+  if(getUnansweredParts().length === 0){
+    $('#reminder-banner').classList.remove('show');
+  }
+}
+
+/* =========================================================================
+   ANTI-CHEATING SYSTEM
+   ========================================================================= */
+function startAntiCheat(){
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  window.addEventListener('blur', handleBlur);
+}
+function stopAntiCheat(){
+  document.removeEventListener('visibilitychange', handleVisibilityChange);
+  window.removeEventListener('blur', handleBlur);
+}
+let blurGraceTimer = null;
+function handleVisibilityChange(){
+  if(document.hidden && !state.submitted){
+    registerViolation();
+  }
+}
+function handleBlur(){
+  if(state.submitted) return;
+  // small grace period to avoid double-counting blur + visibilitychange from the same switch
+  clearTimeout(blurGraceTimer);
+  blurGraceTimer = setTimeout(() => {
+    if(document.hidden) return; // already handled by visibilitychange
+  }, 50);
+}
+function registerViolation(){
+  if(state.submitted) return;
+  state.violations++;
+  $('#violations-pill').textContent = `Tab warnings: ${state.violations}/${MAX_VIOLATIONS}`;
+  if(state.violations >= MAX_VIOLATIONS){
+    $('#modal-lock').classList.add('show');
+    finalizeSubmission("violations");
+  } else {
+    $('#violation-text').textContent =
+      `You left this tab or window. This is warning ${state.violations} of ${MAX_VIOLATIONS}. ` +
+      `On warning ${MAX_VIOLATIONS}, your test will be submitted automatically.`;
+    $('#modal-violation').classList.add('show');
+  }
+}
+$('#btn-violation-ok').addEventListener('click', () => {
+  $('#modal-violation').classList.remove('show');
+});
+$('#btn-lock-ok').addEventListener('click', () => {
+  $('#modal-lock').classList.remove('show');
+  showResults();
+});
+
+/* =========================================================================
+   SUBMIT FLOW (manual button → reminder check → Yes/No confirm)
+   ========================================================================= */
+$('#btn-submit').addEventListener('click', () => {
+  const missing = getUnansweredParts();
+  if(missing.length > 0){
+    const banner = $('#reminder-banner');
+    banner.textContent = missing.length === 1
+      ? `Please answer Part ${missing[0]} before submitting — it still looks empty or too short.`
+      : `Please answer Part${missing.length>1?'s':''} ${missing.join(', ')} before submitting — they still look empty or too short.`;
+    banner.classList.add('show');
+    document.querySelector(`[data-part-card="${missing[0]}"]`).scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  $('#modal-confirm').classList.add('show');
+});
+$('#btn-confirm-no').addEventListener('click', () => {
+  $('#modal-confirm').classList.remove('show');
+});
+$('#btn-confirm-yes').addEventListener('click', () => {
+  $('#modal-confirm').classList.remove('show');
+  finalizeSubmission("manual");
+});
+
+function finalizeSubmission(reason){
+  if(state.submitted) return;
+  state.submitted = true;
+  clearInterval(state.timerInterval);
+  stopAntiCheat();
+  if(reason !== "violations"){
+    showResults();
+  }
+  sendToSheet(reason);
+}
+
+/* =========================================================================
+   SCORING ENGINE
+   ========================================================================= */
+function scorePart(partNum, text){
+  const checks = CHECKS[partNum];
+  const deductions = DEDUCTIONS[partNum] || [];
+  let earned = 0;
+  const max = checks.reduce((s,c) => s + c.pts, 0);
+  const matched = [];
+  checks.forEach(c => {
+    const hit = c.re.test(text);
+    if(hit){ earned += c.pts; }
+    matched.push({ label: c.label, hit });
+  });
+  let deducted = 0;
+  deductions.forEach(d => {
+    if(d.re.test(text)){ deducted += d.pts; matched.push({ label: d.label, hit:false, isDeduction:true }); }
+  });
+  earned = Math.max(0, earned - deducted);
+  return { earned: Math.min(earned, max), max, matched };
+}
+
+function scoreAll(){
+  const results = {};
+  let totalEarned = 0, totalMax = 0;
+  [1,2,3,4].forEach(p => {
+    const r = scorePart(p, state.answers[p] || "");
+    results[p] = r;
+    totalEarned += r.earned;
+    totalMax += r.max;
+  });
+  return { results, totalEarned, totalMax };
+}
+
+/* =========================================================================
+   RESULTS SCREEN
+   ========================================================================= */
+const PART_TITLES = {
+  1: "Part 1 — Grammar (Social Media)",
+  2: "Part 2 — Vocabulary (Learning English)",
+  3: "Part 3 — Mechanics (Classroom vs. Online)",
+  4: "Part 4 — Full Integration (Second Language)"
+};
+
+function showResults(){
+  $('#screen-test').classList.add('hidden');
+  $('#screen-results').classList.remove('hidden');
+
+  const { results, totalEarned, totalMax } = scoreAll();
+  state.scoreResults = { results, totalEarned, totalMax };
+
+  $('#score-total').textContent = totalEarned;
+  $('#score-max').textContent = totalMax;
+  const pct = totalMax > 0 ? Math.round((totalEarned/totalMax)*100) : 0;
+  $('#score-percent').textContent = `${pct}%`;
+
+  const container = $('#results-parts');
+  container.innerHTML = "";
+  [1,2,3,4].forEach(p => {
+    const r = results[p];
+    const pct = r.max > 0 ? r.earned / r.max : 0;
+    const chipClass = pct >= 0.75 ? '' : (pct >= 0.4 ? 'mid' : 'low');
+    const el = document.createElement('div');
+    el.className = 'card part-result';
+    el.innerHTML = `
+      <div class="part-result-header">
+        <h3 style="margin:0;">${PART_TITLES[p]}</h3>
+        <div class="part-score-chip ${chipClass}">${r.earned} / ${r.max}</div>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-col">
+          <h4>Your Answer</h4>
+          <div class="compare-text">${escapeHtml(state.answers[p] || "(no answer)")}</div>
+        </div>
+        <div class="compare-col correction">
+          <h4>Answer Key</h4>
+          <div class="compare-text">${escapeHtml(REFERENCE[p])}</div>
+        </div>
+      </div>
+      <div class="checklist">
+        ${r.matched.map(m => `<div><span class="${m.isDeduction ? 'check-no' : (m.hit ? 'check-yes' : 'check-no')}">${m.isDeduction ? '✕' : (m.hit ? '✓' : '✕')}</span> <span>${m.isDeduction ? `<span class="annot">still needs fixing —</span> ${m.label}` : m.label}</span></div>`).join('')}
+      </div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+function escapeHtml(str){
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* =========================================================================
+   SEND RESULTS TO GOOGLE SHEETS (Apps Script backend)
+   text/plain content-type keeps this a "simple request" and avoids a CORS
+   preflight, matching the shared backend pattern used across ELLE 2208 activities.
+   ========================================================================= */
+function sendToSheet(reason){
+  if(!GAS_ENDPOINT_URL || GAS_ENDPOINT_URL.indexOf("PASTE_YOUR") === 0){
+    console.warn("GAS_ENDPOINT_URL is not configured — skipping sheet submission.");
+    return;
+  }
+  const { results, totalEarned, totalMax } = state.scoreResults || scoreAll();
+  const elapsedSec = Math.round((Date.now() - state.startTime) / 1000);
+  const payload = {
+    activity: "Mirror the Final Test — Editing Practice",
+    timestamp: new Date().toISOString(),
+    name: state.name,
+    studentId: state.studentId,
+    submitReason: reason, // "manual" | "time" | "violations"
+    tabViolations: state.violations,
+    timeTakenSeconds: elapsedSec,
+    part1Answer: state.answers[1], part1Score: results[1].earned, part1Max: results[1].max,
+    part2Answer: state.answers[2], part2Score: results[2].earned, part2Max: results[2].max,
+    part3Answer: state.answers[3], part3Score: results[3].earned, part3Max: results[3].max,
+    part4Answer: state.answers[4], part4Score: results[4].earned, part4Max: results[4].max,
+    totalScore: totalEarned,
+    totalMax: totalMax,
+    percentage: totalMax > 0 ? Math.round((totalEarned/totalMax)*100) : 0
+  };
+  fetch(GAS_ENDPOINT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).catch(err => console.error("Failed to submit to Google Sheets:", err));
+}
+
+/* Prevent accidental page close/refresh once the test has started */
+window.addEventListener('beforeunload', (e) => {
+  if(state.startTime && !state.submitted){
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+</script>
+</body>
+</html>
